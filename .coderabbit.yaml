@@ -1,0 +1,18 @@
+# CodeRabbit reviews pull requests in this repo.
+# It reads the project rules from AGENTS.md by itself, so this file only says when to review and what to skip.
+# All settings: https://docs.coderabbit.ai/reference/configuration
+reviews:
+  profile: chill # fewer comments; "assertive" adds nitpicks
+  auto_review:
+    enabled: true
+    drafts: false # review when the PR is marked ready, not while it is still being written
+    base_branches:
+      - "^main$"
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        Report real bugs and broken rules from AGENTS.md. Say when the bug happens.
+        Skip formatting, naming and style preferences.
+    - path: "**/*.md"
+      instructions: |
+        Report only wrong facts, performance numbers with no source, and text that contradicts AGENTS.md or PROJECT.md.
