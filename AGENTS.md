@@ -4,19 +4,19 @@ Rules for AI agents in this repo. Each rule says why it exists. If a rule is wro
 
 ## The project
 
-Flux is a planned serving engine for live video: many camera streams share one GPU, and a vision-language model (a model that reads images and text, and answers in text) watches each one. Flux decides which stream runs next, which can wait, and what stays in GPU memory. The brief is `PROJECT.md`; every decision and its reasons are in the decision log (below).
+Flux is a planned serving engine for live video: many camera streams share one GPU, and a vision-language model (a model that reads images and text, and answers in text) watches each one. Flux decides which stream runs next, which can wait, and what stays in GPU memory. The brief is `PROJECT.md`; the design principles are in `docs/DESIGN.md`; every decision and its reasons are in the decision log (below).
 
-**Status: no product code yet.** Raghav has put building and testing on hold until the workflow is settled. Do not write product code, run benchmarks or rent a GPU before Raghav says to start. When that happens, remove this paragraph in the same PR.
+**Status: no product code yet.** The workflow below is settled (D-003), but Raghav has not said to start building. Do not write product code, run benchmarks or rent a GPU before Raghav says to start. When that happens, remove this paragraph in the same PR.
 
 ## Who you work with
 
 Raghav, a CS student who is strong in distributed systems, Go, Postgres and protocol reasoning (TLA+ work on HBase and CORFU). Raghav builds this to learn, and wants a real bottleneck that can grow into a big project. Explain GPU, model-serving and benchmarking details more than general concurrency.
 
-Write in plain English: short sentences, active voice, a term defined once when it first appears, a small example (the default is a warehouse with 50 cameras and the question "did someone fall in aisle 3?"), and a diagram when more than two parts move. Diagrams are real images (PNG or SVG, rendered and checked by eye), never ASCII art. *Why:* ASCII diagrams are hard to read.
+Write in plain English: short sentences, active voice, a term defined once when it first appears, a small example (the default is a warehouse with 50 cameras and the question "did someone fall in aisle 3?"), and a diagram when more than two parts move. Diagrams are real images (PNG or SVG, rendered and checked by eye), never ASCII art. *Why:* ASCII diagrams are hard to read. In a teaching brief, use an interactive page when movement matters, such as a scheduler you can step through.
 
 ## How a phase runs
 
-1. **Say what the phase must prove.** Write down the question, the measurement that answers it, the best existing setup to compare with, and the result that means "stop". Agree on these before any run. *Why:* the bottleneck is not proven yet, and a limit chosen after the results proves nothing.
+1. **Say what the phase must prove.** Write down the question, the measurement that answers it, the best existing setup to compare with, the target number (such as "1.3 times more streams on time"), and the result that means "stop". Agree on these before any run. *Why:* the bottleneck is not proven yet, and a limit chosen after the results proves nothing.
 2. **Decide up front, together.** Before code, bring every real choice for the phase. For each option, say how it works, then its pros and cons, then your lean. Also show the data shapes and interfaces between parts (file formats, types that cross modules), because those are the costliest to change later. Raghav picks. *Why:* Raghav learns the design by choosing it, and the build then needs no stops.
 3. **Build the whole phase on its branch** (`phase-N-name`, from the latest `main`, one writer at a time). Take the baseline measurement first. Commit often and push. *Why:* small commits are easy to read back, and pushed work is not lost.
 4. **Fix bugs test-first.** Write a test that fails because of the bug, then fix the cause, not the symptom.
@@ -25,6 +25,12 @@ Write in plain English: short sentences, active voice, a term defined once when 
 7. **Write a teaching brief** at the end: how the parts work and why, one diagram at a time, what would break with another choice, with links to the D-entries. *Why:* Raghav learns the design from the brief, not by reading every line. The brief and its images go only in the project files (`/mnt/project-files/phaseN/`), never in the repo. *Why:* it is learning material, not part of the product.
 
 A new choice found while building: make it, log it, and point it out in the brief.
+
+## Checks before a PR
+
+- **Verify with one command.** The first thing phase 1 builds is a `verify` skill (`.claude/skills/verify/SKILL.md`) and the command it runs. The command replays the same recorded streams, then reports how many streams met their deadline, how late the answers were, and the answer quality. It has two modes: a simulated GPU for scheduler logic, and a real GPU for measurements. *Why:* an agent can only fix what it can check, and the same input makes two runs comparable.
+- **Work toward the target.** Run `verify`, change one thing, and run it again until the phase reaches its target or its stop condition. Do not change the target after seeing results.
+- **Review your own diff.** Run `/code-review medium` during step 5, before the PR is marked ready. *Why:* bugs are cheaper to fix before the PR reviewer sees them.
 
 ## Records
 
@@ -42,7 +48,9 @@ A new choice found while building: make it, log it, and point it out in the brie
 - Build on an existing server (vLLM or SGLang) and existing video decoders. *Why:* decoding is well covered, and a new server would take the time meant for scheduling.
 - Start with one GPU. Add memory tiers, then more GPUs, only when a measurement shows the need.
 
-**Not decided:** language, model, server, GPU, metrics and deadlines. Do not treat any of them as settled.
+**GPU access:** Modal, which rents GPUs by the second, on its free Starter plan (D-004). Use it only for real measurements; the budget rule below still applies.
+
+**Not decided:** language, model, server, GPU type, metrics and deadlines. Do not treat any of them as settled.
 
 ## Code rules
 

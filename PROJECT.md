@@ -63,7 +63,7 @@ Each step starts only if the one before it shows a real gain.
 
 ## Open questions
 
-1. Which model, server and GPU for the first test, and what budget?
+1. Which model, server and GPU type for the first test? GPU time comes from Modal, and the plan is to stay inside its free monthly credit ($30 as of December 2026).
 2. What deadline is realistic, and how do we score answer quality?
 3. Which language? This depends on how much must live inside the model server.
 4. How far has vLLM's session work moved since September 2026?
